@@ -1,0 +1,58 @@
+<div
+  class="not-prose mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-stone-200 bg-stone-50/90 px-3 py-3 dark:border-stone-600 dark:bg-stone-800/90"
+>
+  <a
+    href="{% url 'journal:post_create' %}"
+    class="touch-target inline-flex min-h-11 items-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 hover:border-amber-600 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+    data-online-only
+    >New post</a
+  >
+  <a
+    href="{% url 'journal:category_create' %}"
+    class="touch-target inline-flex min-h-11 items-center rounded-lg border border-stone-300 bg-white px-3 text-sm dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+    data-online-only
+    >New category</a
+  >
+  <button
+    type="button"
+    class="fe-open-drawer touch-target min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-sm dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+    title="Open moderation drawer"
+    data-online-only
+  >
+    Moderate
+  </button>
+  <button
+    type="button"
+    class="touch-target min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-xs font-medium dark:border-stone-600 dark:bg-stone-900"
+    hx-get="{% url 'journal:fe_post_edit' post.pk %}?fe_next=detail"
+    hx-target="#post-fe-{{ post.pk }}"
+    hx-swap="innerHTML"
+    data-online-only
+  >
+    Edit
+  </button>
+  <button
+    type="button"
+    class="touch-target min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-xs dark:border-stone-600 dark:bg-stone-900"
+    title="Cycle status"
+    hx-post="{% url 'journal:fe_post_status' post.pk %}"
+    hx-target="#post-status-{{ post.pk }}"
+    hx-swap="outerHTML"
+    hx-include="[name='csrfmiddlewaretoken']"
+    data-online-only
+  >
+    Status
+  </button>
+  <button
+    type="button"
+    class="touch-target min-h-11 rounded-lg border border-red-200 bg-white px-3 text-xs text-red-800 dark:border-red-900 dark:bg-stone-900 dark:text-red-300"
+    hx-post="{% url 'journal:fe_post_delete' post.pk %}"
+    hx-vals='{"fe_from": "detail"}'
+    hx-confirm="Delete this post permanently?"
+    data-online-only
+  >
+    Delete
+  </button>
+  {% include "journal/fe/partials/status_badge.html" %}
+</div>
+<div id="post-fe-{{ post.pk }}" class="not-prose mb-8"></div>

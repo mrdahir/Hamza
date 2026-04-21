@@ -1,0 +1,11 @@
+{
+  "name": "private-journal",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./journal/static/journal/css/src/input.css -o ./journal/static/journal/css/dist.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.15",
+    "tailwindcss": "^3.4.17"
+  }
+}

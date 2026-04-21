@@ -1,0 +1,78 @@
+{% extends "journal/base.html" %}
+{% block title %}New entry · Private Journal{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-measure">
+    <header class="mb-10">
+      <p class="text-sm font-medium text-amber-900">
+        <a href="{% url 'journal:home' %}" class="hover:underline">← Reading room</a>
+      </p>
+      <h1 class="mt-4 font-serif text-4xl font-semibold text-stone-900">New entry</h1>
+      <p class="mt-3 text-stone-600">
+        {% if user.is_staff %}
+          Choose status: drafts get a private link; published posts appear for all readers.
+        {% else %}
+          Your entry is saved as a draft until a staff member publishes it (or grants you staff tools).
+        {% endif %}
+      </p>
+    </header>
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+      <div>
+        <label for="id_category" class="mb-2 block text-sm font-medium text-stone-800">{{ form.category.label }}</label>
+        {{ form.category }}
+        {% if form.category.errors %}<p class="mt-2 text-sm text-red-700">{{ form.category.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_title" class="mb-2 block text-sm font-medium text-stone-800">{{ form.title.label }}</label>
+        {{ form.title }}
+        {% if form.title.errors %}<p class="mt-2 text-sm text-red-700">{{ form.title.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_slug" class="mb-2 block text-sm font-medium text-stone-800">{{ form.slug.label }}</label>
+        {{ form.slug }}
+        {% if form.slug.errors %}<p class="mt-2 text-sm text-red-700">{{ form.slug.errors.0 }}</p>{% endif %}
+        <p class="mt-2 text-xs text-stone-500">Optional URL slug; generated from the title if empty.</p>
+      </div>
+      {% if form.status %}
+        <fieldset class="rounded-xl border border-stone-200 bg-white/80 p-4">
+          <legend class="px-1 text-sm font-medium text-stone-800">{{ form.status.label }}</legend>
+          <div class="mt-3 space-y-2">{{ form.status }}</div>
+          {% if form.status.errors %}<p class="mt-2 text-sm text-red-700">{{ form.status.errors.0 }}</p>{% endif %}
+        </fieldset>
+      {% endif %}
+      <div>
+        <label for="id_excerpt" class="mb-2 block text-sm font-medium text-stone-800">{{ form.excerpt.label }}</label>
+        {{ form.excerpt }}
+        {% if form.excerpt.errors %}<p class="mt-2 text-sm text-red-700">{{ form.excerpt.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_body" class="mb-2 block text-sm font-medium text-stone-800">{{ form.body.label }}</label>
+        {{ form.body }}
+        {% if form.body.errors %}<p class="mt-2 text-sm text-red-700">{{ form.body.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_cover" class="mb-2 block text-sm font-medium text-stone-800">{{ form.cover.label }}</label>
+        {{ form.cover }}
+        {% if form.cover.errors %}<p class="mt-2 text-sm text-red-700">{{ form.cover.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <button
+          type="submit"
+          class="rounded-full bg-amber-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900"
+        >
+          Save entry
+        </button>
+        <a
+          href="{% url 'journal:home' %}"
+          class="rounded-full border border-stone-300 bg-white px-6 py-2.5 text-sm font-medium text-stone-800 transition hover:border-amber-700"
+          >Cancel</a
+        >
+      </div>
+    </form>
+  </div>
+{% endblock %}

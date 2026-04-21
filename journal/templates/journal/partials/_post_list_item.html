@@ -1,0 +1,100 @@
+<article
+  id="post-{{ post.pk }}"
+  class="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-stone-700 dark:bg-stone-900"
+>
+  {% if user.is_superuser %}
+    <div class="not-prose flex flex-wrap items-center gap-2 border-b border-stone-100 bg-stone-50/90 px-3 py-2 dark:border-stone-700 dark:bg-stone-800/90">
+      <button
+        type="button"
+        class="touch-target min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-xs font-medium text-stone-800 hover:border-amber-600 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+        title="Edit post"
+        hx-get="{% url 'journal:fe_post_edit' post.pk %}?fe_next=list"
+        hx-target="#post-fe-{{ post.pk }}"
+        hx-swap="innerHTML"
+        data-online-only
+      >
+        Edit
+      </button>
+      <button
+        type="button"
+        class="touch-target min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-xs font-medium text-stone-800 hover:border-amber-700 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+        title="Cycle draft → published → archived"
+        hx-post="{% url 'journal:fe_post_status' post.pk %}"
+        hx-target="#post-status-{{ post.pk }}"
+        hx-swap="outerHTML"
+        hx-include="[name='csrfmiddlewaretoken']"
+        data-online-only
+      >
+        Status
+      </button>
+      <button
+        type="button"
+        class="touch-target min-h-11 rounded-lg border border-red-200 bg-white px-3 text-xs font-medium text-red-800 hover:bg-red-50 dark:border-red-900 dark:bg-stone-900 dark:text-red-300"
+        title="Delete post"
+        hx-post="{% url 'journal:fe_post_delete' post.pk %}"
+        hx-confirm="Delete this post permanently?"
+        hx-target="#post-{{ post.pk }}"
+        hx-swap="outerHTML"
+        hx-include="[name='csrfmiddlewaretoken']"
+        data-online-only
+      >
+        Delete
+      </button>
+      {% include "journal/fe/partials/status_badge.html" %}
+    </div>
+    <div id="post-fe-{{ post.pk }}" class="border-b border-stone-100 dark:border-stone-700"></div>
+  {% endif %}
+  <a href="{{ post.get_absolute_url }}" class="relative block aspect-[16/10] overflow-hidden bg-stone-200 dark:bg-stone-800">
+    {% if post.cover %}
+      <img
+        src="{{ post.cover.url }}"
+        alt=""
+        width="640"
+        height="400"
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+      />
+    {% else %}
+      <div
+        class="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-100 to-amber-50 dark:from-stone-800 dark:to-stone-900"
+      >
+        <span class="font-serif text-lg text-stone-400 dark:text-stone-500">No cover</span>
+      </div>
+    {% endif %}
+    <span
+      class="absolute left-3 top-3 flex flex-wrap items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-amber-950 shadow-sm ring-1 ring-stone-200/80 backdrop-blur dark:bg-stone-900/90 dark:text-amber-100 dark:ring-stone-600/80"
+    >
+      <span>{{ post.category.name }}</span>
+      {% if post.status != "published" %}
+        {% if user.is_staff or post.author_id == user.id %}
+          {% if not user.is_superuser %}
+            {% include "journal/fe/partials/status_badge.html" %}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    </span>
+  </a>
+  <div class="flex flex-1 flex-col gap-3 px-5 py-5">
+    <h2 class="font-serif text-xl font-semibold leading-snug text-stone-900 dark:text-stone-100">
+      <a
+        href="{{ post.get_absolute_url }}"
+        class="underline-offset-4 transition hover:text-amber-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 dark:hover:text-amber-400"
+      >
+        {{ post.title }}
+      </a>
+    </h2>
+    {% if post.excerpt %}
+      <p class="line-clamp-3 text-sm leading-relaxed text-stone-600 dark:text-stone-400">{{ post.excerpt }}</p>
+    {% endif %}
+    <p class="mt-auto text-xs text-stone-500 dark:text-stone-400">
+      {% if post.published_at %}
+        <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y" }}</time>
+      {% else %}
+        <span>No publish date</span>
+      {% endif %}
+      <span class="mx-2">·</span>
+      <span>{{ post.like_count }} likes</span>
+    </p>
+  </div>
+</article>

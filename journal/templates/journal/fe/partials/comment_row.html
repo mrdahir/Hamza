@@ -1,0 +1,21 @@
+<tr id="comment-row-{{ comment.pk }}" class="border-b border-stone-200 align-top dark:border-stone-700">
+  <td class="touch-target px-2 py-3 text-sm text-stone-800 dark:text-stone-100">{{ comment.user.get_username }}</td>
+  <td class="px-2 py-3 text-sm text-stone-600 dark:text-stone-300">
+    <a href="{{ comment.post.get_absolute_url }}" class="font-medium text-amber-900 hover:underline dark:text-amber-400">{{ comment.post.title }}</a>
+    <p class="mt-1 line-clamp-3">{{ comment.body|truncatewords:40 }}</p>
+  </td>
+  <td class="px-2 py-3">
+    <button
+      type="button"
+      class="touch-target min-h-11 rounded-lg bg-amber-900 px-3 text-sm font-medium text-white hover:bg-amber-800 dark:bg-amber-700"
+      hx-post="{% url 'journal:fe_comment_toggle' comment.pk %}"
+      hx-target="closest tr"
+      hx-swap="outerHTML"
+      hx-include="[name='csrfmiddlewaretoken']"
+      data-online-only
+      title="Approve comment"
+    >
+      Approve
+    </button>
+  </td>
+</tr>

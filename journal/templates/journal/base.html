@@ -1,0 +1,312 @@
+{% load static tailwind_tags django_browser_reload %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <script>
+      (function () {
+        var KEY = "journal-theme";
+        try {
+          var stored = localStorage.getItem(KEY);
+          var dark =
+            stored === "dark" ||
+            (stored !== "light" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", !!dark);
+        } catch (e) {}
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta id="meta-theme-color" name="theme-color" content="#78350f" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{% block title %}Private Journal{% endblock %}</title>
+    {% if not django_debug %}
+      <link rel="manifest" href="{% url 'journal:manifest' %}" />
+    {% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,500&display=swap"
+      rel="stylesheet"
+    />
+    {% tailwind_css %}
+    <script src="{% static 'journal/js/htmx.min.js' %}" defer></script>
+    {% django_browser_reload_script %}
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="min-h-full pb-[env(safe-area-inset-bottom)] font-sans text-stone-800 dark:text-stone-200">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-amber-900 focus:px-3 focus:py-2 focus:text-white"
+      >Skip to content</a
+    >
+    {% block body %}
+      <div class="flex min-h-screen flex-col md:flex-row">
+        {% if journal_nav_enabled != False %}
+          <aside
+            class="hidden w-64 shrink-0 border-r border-stone-200 bg-white/90 px-6 py-10 md:block md:sticky md:top-0 md:h-screen md:overflow-y-auto dark:border-stone-700 dark:bg-stone-900/95"
+            aria-label="Categories"
+          >
+            <div class="mb-10 flex flex-col gap-2">
+              <p class="font-serif text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Private Journal</p>
+              <p class="text-sm text-stone-500 dark:text-stone-400">Curated entries by invitation</p>
+              <button
+                type="button"
+                class="theme-toggle touch-target flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-stone-300 bg-white text-sm text-stone-800 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
+                aria-label="Toggle dark mode"
+              >
+                <span class="theme-icon-sun text-lg" aria-hidden="true">☀</span>
+                <span class="theme-icon-moon hidden text-lg dark:inline" aria-hidden="true">☽</span>
+                <span class="dark:hidden">Dark</span>
+                <span class="hidden dark:inline">Light</span>
+              </button>
+            </div>
+            {% if user.is_superuser %}
+              <button
+                type="button"
+                class="fe-open-drawer mb-6 w-full touch-target rounded-full border border-stone-300 bg-amber-50 px-4 py-2 text-center text-sm font-medium text-amber-950 dark:border-stone-600 dark:bg-amber-950/30 dark:text-amber-100"
+                data-online-only
+                title="Requires internet connection"
+              >
+                Moderate
+              </button>
+            {% endif %}
+            {% include "journal/partials/_author_sidebar.html" %}
+            {% include "journal/partials/_category_nav_desktop.html" %}
+            <div class="mt-12 space-y-3 border-t border-stone-200 pt-8 text-sm text-stone-600 dark:border-stone-700 dark:text-stone-400">
+              {% if user.is_authenticated %}
+                <p class="truncate font-medium text-stone-900 dark:text-stone-100" title="{{ user.get_username }}">{{ user.get_username }}</p>
+                <form id="logout-form" method="post" action="{% url 'journal:logout' %}" class="space-y-2">
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="touch-target w-full rounded-full border border-stone-300 bg-white px-4 py-2 text-left text-stone-800 transition hover:border-amber-700 hover:text-amber-900 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:border-amber-500"
+                  >
+                    Sign out
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </aside>
+        {% else %}
+          <aside
+            class="hidden w-64 shrink-0 border-r border-stone-200 bg-white/90 px-6 py-10 md:block md:sticky md:top-0 md:h-screen md:overflow-y-auto dark:border-stone-700 dark:bg-stone-900/95"
+            aria-label="Account"
+          >
+            <div class="mb-10">
+              <p class="font-serif text-xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">Private Journal</p>
+              <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">Access pending</p>
+            </div>
+            <div class="mt-12 space-y-3 border-t border-stone-200 pt-8 text-sm text-stone-600 dark:border-stone-700 dark:text-stone-400">
+              {% if user.is_authenticated %}
+                <p class="truncate font-medium text-stone-900 dark:text-stone-100" title="{{ user.get_username }}">{{ user.get_username }}</p>
+                <form id="logout-form" method="post" action="{% url 'journal:logout' %}" class="space-y-2">
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="touch-target w-full rounded-full border border-stone-300 bg-white px-4 py-2 text-left text-stone-800 transition hover:border-amber-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
+                  >
+                    Sign out
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </aside>
+        {% endif %}
+        <div class="flex min-h-screen flex-1 flex-col">
+          <header
+            class="border-b border-stone-200 bg-white/90 pb-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur dark:border-stone-700 dark:bg-stone-900/95 md:hidden"
+            aria-label="Mobile navigation"
+          >
+            <div class="flex items-center justify-between gap-2 px-4 py-3">
+              <p class="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">Journal</p>
+              <div class="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  class="theme-toggle touch-target flex min-h-11 min-w-11 items-center justify-center rounded-full border border-stone-200 text-stone-800 dark:border-stone-600 dark:text-stone-100"
+                  aria-label="Toggle dark mode"
+                >
+                  <span class="dark:hidden" aria-hidden="true">☀</span>
+                  <span class="hidden dark:inline" aria-hidden="true">☽</span>
+                </button>
+                {% if journal_nav_enabled != False %}
+                  {% if user.is_superuser %}
+                    <button
+                      type="button"
+                      class="fe-open-drawer touch-target min-h-11 rounded-full border border-stone-200 px-3 text-sm font-medium text-amber-900 dark:border-stone-600 dark:text-amber-400"
+                      data-online-only
+                      title="Requires internet connection"
+                    >
+                      Mod
+                    </button>
+                  {% endif %}
+                  {% if user.is_staff or user.is_approved %}
+                    <a
+                      href="{% url 'journal:post_create' %}"
+                      class="touch-target inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-medium text-amber-900 underline-offset-4 hover:underline dark:text-amber-400"
+                      >New</a
+                    >
+                    <a
+                      href="{% url 'journal:category_create' %}"
+                      class="touch-target inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-medium text-stone-600 underline-offset-4 hover:underline dark:text-stone-400"
+                      >Cat</a
+                    >
+                  {% endif %}
+                {% endif %}
+                {% if user.is_authenticated %}
+                  <form id="logout-form-mobile" method="post" action="{% url 'journal:logout' %}">
+                    {% csrf_token %}
+                    <button
+                      type="submit"
+                      class="touch-target min-h-11 px-2 text-sm font-medium text-amber-900 underline-offset-4 hover:underline dark:text-amber-400"
+                    >
+                      Out
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+            {% if journal_nav_enabled != False %}
+              {% include "journal/partials/_category_nav_mobile.html" %}
+            {% endif %}
+          </header>
+          <main id="main" class="journal-main-safe flex-1 px-4 py-10 md:px-12 md:py-14">
+            {% if user.is_authenticated %}
+              <form class="hidden" aria-hidden="true">{% csrf_token %}</form>
+            {% endif %}
+            {% if messages %}
+              <div class="mx-auto mb-8 max-w-measure space-y-2" role="status">
+                {% for message in messages %}
+                  <p class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+                    {{ message }}
+                  </p>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+          </main>
+        </div>
+      </div>
+    {% endblock %}
+
+    {% if user.is_superuser %}
+      <div
+        id="fe-drawer"
+        class="fixed inset-x-0 bottom-0 z-50 hidden max-h-[85vh] border-t border-stone-200 bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.12)] dark:border-stone-600 dark:bg-stone-900 dark:shadow-black/40"
+        style="padding-bottom: env(safe-area-inset-bottom)"
+      >
+        <div class="flex items-center justify-between border-b border-stone-100 px-4 py-3 dark:border-stone-700">
+          <span class="text-sm font-semibold text-stone-800 dark:text-stone-100">Moderation</span>
+          <button
+            type="button"
+            id="fe-close-drawer"
+            class="touch-target min-h-11 min-w-11 rounded-full text-xl text-stone-600 dark:text-stone-300"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <div
+          id="fe-drawer-body"
+          class="max-h-[min(70vh,600px)] overflow-y-auto px-4 pb-6 pt-2"
+          hx-get="{% url 'journal:fe_drawer' %}"
+          hx-trigger="feDrawerRefresh from:body"
+          hx-swap="innerHTML"
+        ></div>
+      </div>
+    {% endif %}
+
+    <script>
+      (function () {
+        var KEY = "journal-theme";
+        function applyMeta(dark) {
+          var m = document.getElementById("meta-theme-color");
+          if (m) m.setAttribute("content", dark ? "#1c1917" : "#78350f");
+        }
+        function journalToggleTheme() {
+          var d = document.documentElement.classList.toggle("dark");
+          try {
+            localStorage.setItem(KEY, d ? "dark" : "light");
+          } catch (e) {}
+          applyMeta(d);
+        }
+        document.querySelectorAll(".theme-toggle").forEach(function (btn) {
+          btn.addEventListener("click", journalToggleTheme);
+        });
+        document.documentElement.classList.contains("dark") && applyMeta(true);
+      })();
+
+      document.body.addEventListener("htmx:configRequest", function (e) {
+        var token = document.querySelector("[name=csrfmiddlewaretoken]");
+        if (token) e.detail.headers["X-CSRFToken"] = token.value;
+        if (!navigator.onLine && e.detail.elt && e.detail.elt.hasAttribute("data-online-only")) {
+          e.preventDefault();
+          if (e.detail.elt.title) window.alert(e.detail.elt.title);
+        }
+      });
+
+      function journalOpenFeDrawer() {
+        var shell = document.getElementById("fe-drawer");
+        var body = document.getElementById("fe-drawer-body");
+        if (!shell || !body) return;
+        shell.classList.remove("hidden");
+        if (body.dataset.loaded) return;
+        fetch("{% url 'journal:fe_drawer' %}", {
+          credentials: "same-origin",
+          headers: { "HX-Request": "true", Accept: "text/html" },
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error();
+            return r.text();
+          })
+          .then(function (html) {
+            body.innerHTML = html;
+            body.dataset.loaded = "1";
+            if (typeof htmx !== "undefined") htmx.process(body);
+          })
+          .catch(function () {});
+      }
+      document.body.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest(".fe-open-drawer")) {
+          e.preventDefault();
+          journalOpenFeDrawer();
+        }
+      });
+      document.getElementById("fe-close-drawer")?.addEventListener("click", function () {
+        document.getElementById("fe-drawer")?.classList.add("hidden");
+      });
+
+      async function clearAppCaches() {
+        if (!("caches" in window)) return;
+        var keys = await caches.keys();
+        await Promise.all(keys.map(function (k) {
+          return caches.delete(k);
+        }));
+      }
+      document.querySelectorAll("#logout-form, #logout-form-mobile").forEach(function (form) {
+        form.addEventListener("submit", async function (ev) {
+          ev.preventDefault();
+          await clearAppCaches();
+          HTMLFormElement.prototype.submit.call(form);
+        });
+      });
+    </script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          if ({% if django_debug %}true{% else %}false{% endif %}) {
+            navigator.serviceWorker.getRegistrations().then(function (rs) {
+              rs.forEach(function (r) {
+                r.unregister();
+              });
+            });
+          } else {
+            navigator.serviceWorker.register("{% url 'journal:sw' %}").catch(function () {});
+          }
+        });
+      }
+    </script>
+    <script defer src="{% static 'journal/js/category-swipe.js' %}"></script>
+  </body>
+</html>

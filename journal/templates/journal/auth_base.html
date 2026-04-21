@@ -1,0 +1,48 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <script>
+      (function () {
+        var KEY = "journal-theme";
+        try {
+          var stored = localStorage.getItem(KEY);
+          var dark =
+            stored === "dark" ||
+            (stored !== "light" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", !!dark);
+        } catch (e) {}
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{% block title %}Account · Private Journal{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,500&display=swap"
+      rel="stylesheet"
+    />
+    {% tailwind_css %}
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body
+    class="min-h-full bg-gradient-to-b from-stone-100 via-stone-50 to-amber-50/40 pb-[env(safe-area-inset-bottom)] font-sans text-stone-800 antialiased dark:from-stone-950 dark:via-stone-900 dark:to-stone-900 dark:text-stone-200"
+  >
+    <div class="flex min-h-full flex-col items-center justify-center px-4 py-16">
+      <div class="mb-10 text-center">
+        <p class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-100">Private Journal</p>
+        <p class="mt-2 max-w-sm text-sm text-stone-600 dark:text-stone-400">A quiet place for reading. Access is private.</p>
+      </div>
+      <div
+        class="w-full max-w-md rounded-2xl border border-stone-200 bg-white/90 p-8 shadow-lg shadow-stone-200/60 backdrop-blur dark:border-stone-700 dark:bg-stone-900/90 dark:shadow-black/40"
+      >
+        {% block auth_content %}{% endblock %}
+      </div>
+      <p class="mt-10 text-center text-xs text-stone-500 dark:text-stone-400">Encrypted sessions · invitation-only membership</p>
+    </div>
+  </body>
+</html>

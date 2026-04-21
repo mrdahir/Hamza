@@ -1,0 +1,84 @@
+{% extends "journal/base.html" %}
+{% block title %}{{ post.title }} · Private Journal{% endblock %}
+{% block content %}
+  <article
+    class="mx-auto max-w-measure prose prose-stone dark:prose-invert prose-headings:font-serif prose-headings:font-semibold prose-a:text-amber-900 dark:prose-a:text-amber-400"
+    itemscope
+    itemtype="https://schema.org/BlogPosting"
+  >
+    {% if user.is_superuser %}
+      {% include "journal/fe/partials/post_detail_super.html" %}
+    {% endif %}
+    <header class="not-prose mb-10">
+      <p class="text-sm font-medium text-amber-900">
+        <a href="{% url 'journal:home' %}?category={{ post.category.slug }}" class="hover:underline">{{ post.category.name }}</a>
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-semibold tracking-tight text-stone-900 dark:text-stone-100 md:text-5xl" itemprop="headline">
+        {{ post.title }}
+      </h1>
+      <p class="mt-4 text-sm text-stone-600">
+        {% if post.published_at %}
+          <time itemprop="datePublished" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y" }}</time>
+        {% else %}
+          <span class="text-stone-500">Not published yet</span>
+        {% endif %}
+        <span class="mx-2">·</span>
+        <span itemprop="author">{{ post.author.get_username }}</span>
+      </p>
+    </header>
+    {% if post.cover %}
+      <figure class="not-prose mb-10 overflow-hidden rounded-2xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-900">
+        <img
+          src="{{ post.cover.url }}"
+          alt=""
+          width="1200"
+          height="675"
+          loading="lazy"
+          decoding="async"
+          class="aspect-video w-full object-cover"
+          itemprop="image"
+        />
+      </figure>
+    {% endif %}
+    <div itemprop="articleBody" class="leading-relaxed">
+      {{ post.body|linebreaks }}
+    </div>
+    <footer class="not-prose mt-12 border-t border-stone-200 pt-8 dark:border-stone-700">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Reactions</h2>
+      <div class="mt-4 flex flex-wrap items-center gap-4">
+        {% include "journal/partials/_like_button.html" with liked=user_liked like_count=post.like_count %}
+      </div>
+    </footer>
+  </article>
+  <section class="mx-auto mt-16 max-w-measure" aria-labelledby="comments-heading">
+    <h2 id="comments-heading" class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-100">Conversation</h2>
+    <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">Thoughtful notes appear after a quick review.</p>
+    <div class="mt-8 space-y-6">
+      {% for comment in comments %}
+        <article class="rounded-xl border border-stone-200 bg-white/80 px-4 py-4 shadow-sm">
+          <p class="text-sm font-medium text-stone-900">{{ comment.user.get_username }}</p>
+          <p class="mt-2 text-sm leading-relaxed text-stone-700">{{ comment.body|linebreaksbr }}</p>
+          <p class="mt-3 text-xs text-stone-500">{{ comment.created_at|date:"M j, Y · g:i a" }}</p>
+        </article>
+      {% empty %}
+        <p class="text-sm text-stone-600">No approved comments yet — be the first to respond.</p>
+      {% endfor %}
+    </div>
+    <div class="mt-10 rounded-2xl border border-dashed border-stone-300 bg-stone-50/80 p-6 dark:border-stone-600 dark:bg-stone-900/50">
+      <h3 class="text-sm font-semibold text-stone-800 dark:text-stone-200">Add a note</h3>
+      <form method="post" action="{% url 'journal:comment_create' post.pk %}" class="mt-4 space-y-4">
+        {% csrf_token %}
+        {{ comment_form.body }}
+        {% if comment_form.body.errors %}
+          <p class="text-sm text-red-700" role="alert">{{ comment_form.body.errors.0 }}</p>
+        {% endif %}
+        <button
+          type="submit"
+          class="rounded-full bg-amber-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900"
+        >
+          Send for review
+        </button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

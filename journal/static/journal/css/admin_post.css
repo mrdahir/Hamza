@@ -1,0 +1,30 @@
+ul.journal-status-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+ul.journal-status-radios li {
+  margin: 0;
+}
+
+ul.journal-status-radios label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline-color, #d6d3d1);
+  background: var(--body-bg, #fafaf9);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+ul.journal-status-radios label:has(input:checked) {
+  border-color: #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}

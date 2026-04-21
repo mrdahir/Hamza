@@ -1,0 +1,41 @@
+{% if user.is_superuser %}
+  <div
+    class="journal-fe-bar flex flex-wrap items-center gap-2 rounded-xl border border-amber-900/20 bg-amber-50/90 p-2 dark:border-amber-500/30 dark:bg-amber-950/40"
+    data-requires-online="true"
+    title=""
+  >
+    <span class="text-[10px] font-bold uppercase tracking-wide text-amber-900 dark:text-amber-200">Admin</span>
+    <button
+      type="button"
+      class="touch-target inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 text-xs font-medium text-stone-800 hover:border-amber-700 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+      hx-get="{% url 'journal:fe_post_edit' post.pk %}?fe_next={{ fe_next }}"
+      hx-target="#fe-post-edit-{{ post.pk }}"
+      hx-swap="innerHTML"
+    >
+      Edit
+    </button>
+    <button
+      type="button"
+      class="touch-target inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 text-xs font-medium text-stone-800 hover:border-amber-700 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+      hx-post="{% url 'journal:fe_post_status' post.pk %}"
+      hx-target="#fe-status-{{ post.pk }}"
+      hx-swap="innerHTML"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+    >
+      Status
+    </button>
+    <button
+      type="button"
+      class="touch-target inline-flex min-h-11 items-center justify-center rounded-lg border border-red-300 bg-white px-3 text-xs font-medium text-red-800 hover:bg-red-50 dark:border-red-800 dark:bg-stone-900 dark:text-red-300"
+      hx-post="{% url 'journal:fe_post_delete' post.pk %}"
+      hx-confirm="Delete this post permanently?"
+      hx-target="closest article"
+      hx-swap="outerHTML"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+    >
+      Delete
+    </button>
+    <span id="fe-status-{{ post.pk }}" class="inline-flex items-center">{% include "journal/fe/partials/status_badge.html" %}</span>
+  </div>
+  <div id="fe-post-edit-{{ post.pk }}" class="mt-2 empty:hidden"></div>
+{% endif %}

@@ -1,0 +1,22 @@
+<tr id="user-row-{{ row_user.pk }}" class="border-b border-stone-200 dark:border-stone-700">
+  <td class="touch-target min-h-11 px-2 py-2 text-sm text-stone-800 dark:text-stone-100">{{ row_user.username }}</td>
+  <td class="touch-target min-h-11 px-2 py-2 text-sm text-stone-600 dark:text-stone-400">{{ row_user.email|default:"—" }}</td>
+  <td class="touch-target min-h-11 px-2 py-2 text-sm">
+    {% if row_user.is_staff %}<span class="text-amber-900 dark:text-amber-400">Staff</span>{% else %}—{% endif %}
+  </td>
+  <td class="touch-target min-h-11 px-2 py-2 text-sm">{{ row_user.is_approved|yesno:"Yes,No" }}</td>
+  <td class="px-2 py-2">
+    <button
+      type="button"
+      class="touch-target min-h-11 min-w-11 rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-800 hover:border-amber-600 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+      hx-post="{% url 'journal:fe_user_toggle' row_user.pk %}"
+      hx-target="#user-row-{{ row_user.pk }}"
+      hx-swap="outerHTML"
+      hx-include="[name='csrfmiddlewaretoken']"
+      data-online-only
+      title="Toggle approved"
+    >
+      Toggle
+    </button>
+  </td>
+</tr>

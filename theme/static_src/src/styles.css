@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply bg-stone-50 text-stone-900 antialiased transition-colors duration-200 dark:bg-stone-950 dark:text-stone-100;
+  }
+}
+
+@layer components {
+  .touch-target {
+    @apply min-h-11 min-w-11;
+  }
+
+  .journal-main-safe {
+    padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+  }
+}

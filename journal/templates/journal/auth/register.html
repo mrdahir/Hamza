@@ -1,0 +1,67 @@
+{% extends "journal/auth_base.html" %}
+{% block title %}Request access · Private Journal{% endblock %}
+{% block auth_content %}
+  <h1 class="font-serif text-2xl font-semibold text-stone-900">Request access</h1>
+  <p class="mt-2 text-sm text-stone-600">An administrator will approve reading privileges.</p>
+  <form method="post" class="mt-8 space-y-5">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900" role="alert">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    <div>
+      <label for="id_username" class="block text-sm font-medium text-stone-700">Username</label>
+      <input
+        type="text"
+        name="username"
+        id="id_username"
+        required
+        autocomplete="username"
+        value="{{ form.username.value|default_if_none:'' }}"
+        class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 shadow-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+      />
+      {% if form.username.errors %}
+        <p class="mt-1 text-sm text-red-700">{{ form.username.errors.0 }}</p>
+      {% endif %}
+    </div>
+    <div>
+      <label for="id_password1" class="block text-sm font-medium text-stone-700">Password</label>
+      <input
+        type="password"
+        name="password1"
+        id="id_password1"
+        required
+        autocomplete="new-password"
+        class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 shadow-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+      />
+      {% if form.password1.errors %}
+        <p class="mt-1 text-sm text-red-700">{{ form.password1.errors.0 }}</p>
+      {% endif %}
+    </div>
+    <div>
+      <label for="id_password2" class="block text-sm font-medium text-stone-700">Confirm password</label>
+      <input
+        type="password"
+        name="password2"
+        id="id_password2"
+        required
+        autocomplete="new-password"
+        class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 shadow-sm focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+      />
+      {% if form.password2.errors %}
+        <p class="mt-1 text-sm text-red-700">{{ form.password2.errors.0 }}</p>
+      {% endif %}
+    </div>
+    <button
+      type="submit"
+      class="w-full rounded-full bg-amber-900 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900"
+    >
+      Submit request
+    </button>
+  </form>
+  <p class="mt-8 text-center text-sm text-stone-600">
+    Already invited?
+    <a href="{% url 'journal:login' %}" class="font-semibold text-amber-900 underline-offset-4 hover:underline">Sign in</a>
+  </p>
+{% endblock %}

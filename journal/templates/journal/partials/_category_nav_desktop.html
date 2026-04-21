@@ -1,0 +1,29 @@
+<nav aria-label="Filter by category">
+  <p class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Categories</p>
+  <ul class="mt-4 space-y-1">
+    <li>
+      <a
+        href="{% url 'journal:home' %}"
+        class="touch-target flex min-h-11 items-center rounded-lg px-3 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 {% if not active_category %}bg-amber-50 font-semibold text-amber-950 ring-1 ring-amber-200 dark:bg-amber-950/30 dark:text-amber-100 dark:ring-amber-800{% else %}text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800{% endif %}"
+        hx-get="{% url 'journal:home' %}"
+        hx-target="#posts-region"
+        hx-swap="innerHTML"
+        hx-push-url="/"
+        >All</a
+      >
+    </li>
+    {% for cat in categories %}
+      <li>
+        <a
+          href="{% url 'journal:home' %}?category={{ cat.slug }}"
+          class="touch-target flex min-h-11 items-center rounded-lg px-3 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 {% if active_category == cat.slug %}bg-amber-50 font-semibold text-amber-950 ring-1 ring-amber-200 dark:bg-amber-950/30 dark:text-amber-100 dark:ring-amber-800{% else %}text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800{% endif %}"
+          hx-get="{% url 'journal:home' %}?category={{ cat.slug }}"
+          hx-target="#posts-region"
+          hx-swap="innerHTML"
+          hx-push-url="true"
+          >{{ cat.name }}</a
+        >
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
